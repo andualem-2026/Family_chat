@@ -8,17 +8,35 @@
 <meta name='theme-color' content='#075e54'>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 <style>
-:root{--hd:#075e54;--bg:#e5ddd5;--in:#fff;--out:#d9fdd3;--tx:#111;--sub:#667781;--bar:#f0f2f5;--ac:#00a884}
-body.dark{--hd:#1f2c34;--bg:#0b141a;--in:#202c33;--out:#005c4b;--tx:#e9edef;--sub:#8696a0;--bar:#1f2c34}
+:root{--hd:#075e54;--bg:#e5ddd5;--in:#fff;--out:#d9fdd3;--tx:#111;--sub:#667781;--bar:#f0f2f5;--ac:#00a884;--line:#e9edef}
+body.dark{--hd:#1f2c34;--bg:#0b141a;--in:#202c33;--out:#005c4b;--tx:#e9edef;--sub:#8696a0;--bar:#111b21;--line:#2a3942}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--tx)}
-header{background:var(--hd);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,sans-serif;background:var(--bar);color:var(--tx);display:flex;flex-direction:column;height:100dvh}
+.view{display:none;flex-direction:column;flex:1;min-height:0}
+.view.on{display:flex}
+header{background:var(--hd);color:#fff;padding:10px 8px;display:flex;align-items:center;gap:8px;position:relative}
 header .t{flex:1;font-weight:bold;font-size:19px}
-header button{background:none;border:0;color:#fff;font-size:18px;padding:8px}
-#login{margin:auto;text-align:center;padding:20px}
-#login button{background:var(--ac);color:#fff;border:0;border-radius:24px;padding:14px 28px;font-size:17px;margin-top:14px}
-#messages{flex:1;overflow-y:auto;padding:10px}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:8px 10px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
+#splash{position:fixed;inset:0;background:#075e54;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .4s}
+#splash .logo{font-size:84px}
+#splash .nm{font-size:26px;font-weight:bold;margin-top:8px}
+#login{align-items:center;justify-content:center;text-align:center;padding:24px}
+#login .logo{font-size:72px}
+#login h1{margin:8px 0}
+#login p{color:var(--sub);margin:0 0 24px}
+#in{background:#fff;color:#222;border:1px solid #ccc;border-radius:28px;padding:14px 26px;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#menu{position:absolute;right:8px;top:52px;background:var(--in);color:var(--tx);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:5}
+#menu button{display:block;background:none;border:0;color:var(--tx);font-size:16px;padding:14px 24px}
+.list{flex:1;overflow-y:auto;background:var(--in)}
+.row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.row .mid{flex:1;min-width:0}
+.row .nm{font-weight:bold}
+.row .pv{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{color:var(--sub);font-size:12px}
+#messages{flex:1;overflow-y:auto;padding:10px;background:var(--bg)}
 .msg{max-width:80%;width:fit-content;margin:3px 0;padding:6px 10px;border-radius:12px;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .in{background:var(--in)}
 .out{background:var(--out);margin-left:auto}
@@ -35,27 +53,91 @@ form{display:flex;gap:6px;padding:8px;background:var(--bar);align-items:center}
 form input{flex:1;padding:12px 16px;font-size:16px;border-radius:24px;border:0;background:var(--in);color:var(--tx)}
 form button{border:0;background:none;font-size:24px;padding:6px}
 #send{background:var(--ac);color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px}
-#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--in);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:8px}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--in);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:8px;z-index:10}
 #sheet button{background:none;border:0;color:var(--tx);font-size:17px;padding:14px;text-align:left}
+.sbody{flex:1;overflow-y:auto;background:var(--in)}
+.card{padding:20px;text-align:center;border-bottom:1px solid var(--line)}
+.card .av{width:84px;height:84px;font-size:36px;margin:0 auto 10px}
+.card .sub{color:var(--sub);font-size:14px}
+.set{padding:14px 16px;border-bottom:1px solid var(--line)}
+.set label{display:block;color:var(--ac);font-size:13px;margin-bottom:8px}
+.set input{width:100%;padding:10px;font-size:16px;border:0;border-bottom:2px solid var(--ac);background:none;color:var(--tx)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--tx);font-size:16px}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.danger{width:100%;background:none;border:0;color:#e53935;font-size:17px;padding:16px}
 </style>
 </head>
 <body>
-<header>
-<div class='t'>Family Chat</div>
-<button id='lang'></button>
-<button id='theme'></button>
-<button id='out' hidden>&#x23FB;</button>
-</header>
-<div id='login'><div id='loginText'></div><button id='in'></button></div>
-<div id='messages' hidden></div>
+
+<div id='splash'><div class='logo'>💬</div><div class='nm'>Family Chat</div></div>
+
+<div id='login' class='view'>
+  <div class='logo'>💬</div>
+  <h1>Family Chat</h1>
+  <p data-i='tag'></p>
+  <button id='in' data-i='signin'></button>
+</div>
+
+<div id='home' class='view'>
+  <header>
+    <div class='t'>Family Chat</div>
+    <button id='more'>⋮</button>
+    <div id='menu' hidden><button id='goSet' data-i='settings'></button></div>
+  </header>
+  <div class='list'>
+    <div class='row' id='openChat'>
+      <div class='av'>F</div>
+      <div class='mid'><div class='nm'>Family Chat</div><div class='pv' id='pv'></div></div>
+      <div class='tm' id='pt'></div>
+    </div>
+  </div>
+</div>
+
+<div id='chat' class='view'>
+  <header>
+    <button id='back1'>←</button>
+    <div class='av'>F</div>
+    <div class='t'>Family Chat</div>
+  </header>
+  <div id='messages'></div>
+  <div id='replybar' hidden><div id='replytxt'></div><button id='cancel'>✕</button></div>
+  <div id='emojis' hidden></div>
+  <form id='form'>
+    <button type='button' id='emo'>😊</button>
+    <input id='text' autocomplete='off' maxlength='2000'>
+    <button id='send'>➤</button>
+  </form>
+</div>
+
+<div id='settings' class='view'>
+  <header>
+    <button id='back2'>←</button>
+    <div class='t' data-i='settings'></div>
+  </header>
+  <div class='sbody'>
+    <div class='card'>
+      <div class='av' id='cardAv'></div>
+      <div id='cardName' style='font-weight:bold;font-size:19px'></div>
+      <div class='sub' id='cardMail'></div>
+    </div>
+    <div class='set'>
+      <label data-i='name'></label>
+      <input id='nick' maxlength='30'>
+    </div>
+    <div class='set'>
+      <label data-i='language'></label>
+      <div class='seg'><button id='lAm'>አማርኛ</button><button id='lEn'>English</button></div>
+    </div>
+    <div class='set'>
+      <label data-i='theme'></label>
+      <div class='seg'><button id='tL' data-i='light'></button><button id='tD' data-i='dark'></button></div>
+    </div>
+    <button class='danger' id='out' data-i='signout'></button>
+  </div>
+</div>
+
 <div id='sheet' hidden></div>
-<div id='replybar' hidden><div id='replytxt'></div><button id='cancel'>&#x2715;</button></div>
-<div id='emojis' hidden></div>
-<form id='form' hidden>
-<button type='button' id='emo'>&#x1F60A;</button>
-<input id='text' autocomplete='off' maxlength='2000'>
-<button id='send'>&#x27A4;</button>
-</form>
 
 <script type='module'>
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
@@ -75,27 +157,14 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 const T = {
-  am: {signin:'በ Google ግባ', hello:'እንኳን ደህና መጡ', ph:'መልእክት ጻፍ...', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ'},
-  en: {signin:'Sign in with Google', hello:'Welcome', ph:'Type a message...', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing'}
+  am: {tag:'የቤተሰብ የግል ቻት', signin:'በ Google ግባ', ph:'መልእክት ጻፍ...', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ', settings:'ሴቲንግ', language:'ቋንቋ', theme:'ገጽታ', light:'ብሩህ', dark:'ጨለማ', name:'ስም', signout:'ውጣ', you:'እኔ: '},
+  en: {tag:'Private family chat', signin:'Sign in with Google', ph:'Type a message...', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', name:'Name', signout:'Sign out', you:'You: '}
 };
 let lang = localStorage.getItem('lang') || 'am';
 let dark = localStorage.getItem('dark') === '1';
+let me = null, stop = null, list = [], replyTo = null, editId = null, first = true, cur = 'login';
 const t = k => T[lang][k];
-
-function ui() {
-  document.body.classList.toggle('dark', dark);
-  document.documentElement.lang = lang;
-  $('theme').textContent = dark ? '\u2600\uFE0F' : '\uD83C\uDF19';
-  $('lang').textContent = lang === 'am' ? 'EN' : 'አማ';
-  $('in').textContent = t('signin');
-  $('loginText').textContent = t('hello');
-  $('text').placeholder = t('ph');
-}
-$('lang').onclick = () => { lang = lang === 'am' ? 'en' : 'am'; localStorage.setItem('lang', lang); ui(); render(); };
-$('theme').onclick = () => { dark = !dark; localStorage.setItem('dark', dark ? '1' : '0'); ui(); };
-ui();
-
-let me = null, stop = null, list = [], replyTo = null, editId = null, first = true;
+const myName = () => localStorage.getItem('nick') || (me && me.displayName) || '';
 
 function el(cls, text) {
   const d = document.createElement('div');
@@ -104,9 +173,49 @@ function el(cls, text) {
   return d;
 }
 
+function go(v, push = true) {
+  ['login','home','chat','settings'].forEach(x => $(x).classList.toggle('on', x === v));
+  cur = v;
+  $('menu').hidden = true;
+  if (push && (v === 'chat' || v === 'settings')) history.pushState({ v }, '');
+  if (v === 'chat') { first = true; render(); }
+  if (v === 'settings') updateCard();
+}
+window.onpopstate = () => { if (me) go('home', false); };
+
+function updateCard() {
+  if (!me) return;
+  const n = myName();
+  $('cardAv').textContent = (n[0] || '?').toUpperCase();
+  $('cardName').textContent = n;
+  $('cardMail').textContent = me.email;
+  $('nick').value = localStorage.getItem('nick') || '';
+  $('nick').placeholder = me.displayName || '';
+}
+
+function ui() {
+  document.body.classList.toggle('dark', dark);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
+  $('text').placeholder = t('ph');
+  $('lAm').classList.toggle('on', lang === 'am');
+  $('lEn').classList.toggle('on', lang === 'en');
+  $('tL').classList.toggle('on', !dark);
+  $('tD').classList.toggle('on', dark);
+  renderHome();
+  render();
+}
+
+function renderHome() {
+  const last = list.length ? list[list.length - 1].m : null;
+  if (!last || !me) { $('pv').textContent = ''; $('pt').textContent = ''; return; }
+  $('pv').textContent = (last.uid === me.uid ? t('you') : '') + last.text;
+  const d = last.createdAt ? last.createdAt.toDate() : new Date();
+  $('pt').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 function showBar(s) { $('replytxt').textContent = s; $('replybar').hidden = false; }
 function hideBar() { $('replybar').hidden = true; }
-$('cancel').onclick = () => { replyTo = null; editId = null; $('text').value = ''; hideBar(); };
 
 function openSheet(id, m, mine) {
   const s = $('sheet');
@@ -117,25 +226,25 @@ function openSheet(id, m, mine) {
     b.onclick = () => { s.hidden = true; fn(); };
     s.append(b);
   };
-  add('\u21A9 ' + t('reply'), () => {
+  add('↩ ' + t('reply'), () => {
     replyTo = { name: m.name, text: m.text.slice(0, 80) };
     editId = null;
     showBar(m.name + ': ' + m.text.slice(0, 60));
     $('text').focus();
   });
-  add('\u29C9 ' + t('copy'), () => { if (navigator.clipboard) navigator.clipboard.writeText(m.text); });
+  add('⧉ ' + t('copy'), () => { if (navigator.clipboard) navigator.clipboard.writeText(m.text); });
   if (mine) {
-    add('\u270E ' + t('edit'), () => {
+    add('✎ ' + t('edit'), () => {
       editId = id; replyTo = null;
       showBar(t('editing'));
       $('text').value = m.text;
       $('text').focus();
     });
-    add('\uD83D\uDDD1 ' + t('del'), () => {
+    add('🗑 ' + t('del'), () => {
       if (confirm(t('sure'))) deleteDoc(doc(db, 'messages', id)).catch(e => alert(e.code));
     });
   }
-  add('\u2715', () => {});
+  add('✕', () => {});
   s.hidden = false;
 }
 
@@ -157,15 +266,15 @@ function render() {
     b.append(el('body', m.text));
     const d = m.createdAt ? m.createdAt.toDate() : new Date();
     const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    b.append(el('meta', (m.edited ? t('edited') + ' \u00B7 ' : '') + time));
+    b.append(el('meta', (m.edited ? t('edited') + ' · ' : '') + time));
     b.onclick = () => openSheet(id, m, mine);
     box.append(b);
   });
   if (atBottom) box.scrollTop = box.scrollHeight;
-  first = false;
+  if (cur === 'chat') first = false;
 }
 
-const EMO = ['\uD83D\uDE00','\uD83D\uDE02','\uD83D\uDE0D','\uD83E\uDD70','\uD83D\uDE18','\uD83D\uDE0A','\uD83D\uDE0E','\uD83E\uDD14','\uD83D\uDE22','\uD83D\uDE2D','\uD83D\uDE21','\uD83D\uDC4D','\uD83D\uDE4F','\uD83D\uDC4F','\uD83C\uDF89','\u2764\uFE0F','\uD83D\uDD25','\uD83D\uDE34'];
+const EMO = ['😀','😂','😍','🥰','😘','😊','😎','🤔','😢','😭','😡','👍','🙏','👏','🎉','❤️','🔥','😴'];
 EMO.forEach(e => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -175,24 +284,48 @@ EMO.forEach(e => {
 });
 $('emo').onclick = () => { $('emojis').hidden = !$('emojis').hidden; };
 
+$('lAm').onclick = () => { lang = 'am'; localStorage.setItem('lang', lang); ui(); };
+$('lEn').onclick = () => { lang = 'en'; localStorage.setItem('lang', lang); ui(); };
+$('tL').onclick = () => { dark = false; localStorage.setItem('dark', '0'); ui(); };
+$('tD').onclick = () => { dark = true; localStorage.setItem('dark', '1'); ui(); };
+$('nick').onchange = () => {
+  const v = $('nick').value.trim();
+  if (v) localStorage.setItem('nick', v); else localStorage.removeItem('nick');
+  updateCard();
+};
+$('more').onclick = () => { $('menu').hidden = !$('menu').hidden; };
+$('goSet').onclick = () => go('settings');
+$('openChat').onclick = () => go('chat');
+$('back1').onclick = () => history.back();
+$('back2').onclick = () => history.back();
+$('cancel').onclick = () => { replyTo = null; editId = null; $('text').value = ''; hideBar(); };
 $('in').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.code));
 $('out').onclick = () => signOut(auth);
 
-onAuthStateChanged(auth, u => {
+ui();
+
+const splashDone = new Promise(r => setTimeout(r, 1500));
+onAuthStateChanged(auth, async u => {
   me = u;
-  $('login').hidden = !!u;
-  $('messages').hidden = !u;
-  $('form').hidden = !u;
-  $('out').hidden = !u;
-  if (stop) stop();
-  stop = null; list = []; first = true;
+  if (stop) { stop(); stop = null; }
+  list = []; first = true;
   $('messages').textContent = '';
-  if (!u) return;
-  const q = query(collection(db, 'messages'), orderBy('createdAt'), limitToLast(200));
-  stop = onSnapshot(q, snap => {
-    list = snap.docs.map(d => ({ id: d.id, m: d.data() }));
-    render();
-  }, e => alert(e.code));
+  if (u) {
+    const q = query(collection(db, 'messages'), orderBy('createdAt'), limitToLast(200));
+    stop = onSnapshot(q, snap => {
+      list = snap.docs.map(d => ({ id: d.id, m: d.data() }));
+      renderHome();
+      render();
+    }, e => alert(e.code));
+    updateCard();
+    go('home', false);
+  } else {
+    go('login', false);
+  }
+  await splashDone;
+  const s = $('splash');
+  s.style.opacity = 0;
+  setTimeout(() => { s.hidden = true; }, 400);
 });
 
 $('form').onsubmit = e => {
@@ -204,7 +337,7 @@ $('form').onsubmit = e => {
   if (editId) {
     updateDoc(doc(db, 'messages', editId), { text, edited: true }).catch(er => alert(er.code));
   } else {
-    addDoc(collection(db, 'messages'), { text, uid: me.uid, name: me.displayName, createdAt: serverTimestamp(), replyTo })
+    addDoc(collection(db, 'messages'), { text, uid: me.uid, name: myName(), createdAt: serverTimestamp(), replyTo })
       .catch(er => alert(er.code));
   }
   editId = null; replyTo = null; hideBar();
