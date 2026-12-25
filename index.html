@@ -2,7 +2,7 @@
 <html lang='am'>
 <head>
 <meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'>
 <title>Family Chat</title>
 <link rel='manifest' href='manifest.json'>
 <meta name='theme-color' content='#075e54'>
@@ -10,6 +10,8 @@
 <style>
 :root{--hd:#075e54;--bg:#e5ddd5;--in:#fff;--out:#d9fdd3;--tx:#111;--sub:#667781;--bar:#f0f2f5;--ac:#00a884;--line:#e9edef}
 body.dark{--hd:#1f2c34;--bg:#0b141a;--in:#202c33;--out:#005c4b;--tx:#e9edef;--sub:#8696a0;--bar:#111b21;--line:#2a3942}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
@@ -36,6 +38,7 @@ header button{background:none;border:0;color:#fff;font-size:22px;padding:8px 10p
 .row .nm{font-weight:bold}
 .row .pv{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .tm{color:var(--sub);font-size:12px}
+.badge{background:var(--ac);color:#fff;border-radius:12px;min-width:22px;padding:2px 7px;font-size:12px;text-align:center;margin-top:4px;display:inline-block}
 #messages{flex:1;overflow-y:auto;padding:10px;background:var(--bg)}
 .msg{max-width:80%;width:fit-content;margin:3px 0;padding:6px 10px;border-radius:12px;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .in{background:var(--in)}
@@ -87,9 +90,9 @@ form button{border:0;background:none;font-size:24px;padding:6px}
   </header>
   <div class='list'>
     <div class='row' id='openChat'>
-      <div class='av'>F</div>
-      <div class='mid'><div class='nm'>Family Chat</div><div class='pv' id='pv'></div></div>
-      <div class='tm' id='pt'></div>
+      <div class='av' id='hav'>F</div>
+      <div class='mid'><div class='nm' id='hname'>Family Chat</div><div class='pv' id='pv'></div></div>
+      <div style='text-align:right'><div class='tm' id='pt'></div><div class='badge' id='badge' hidden></div></div>
     </div>
   </div>
 </div>
@@ -97,8 +100,8 @@ form button{border:0;background:none;font-size:24px;padding:6px}
 <div id='chat' class='view'>
   <header>
     <button id='back1'>←</button>
-    <div class='av'>F</div>
-    <div class='t'>Family Chat</div>
+    <div class='av' id='cav'>F</div>
+    <div class='t'><div id='ctitle'>Family Chat</div><div id='csub' style='font-size:12px;font-weight:normal;opacity:.85'></div></div>
   </header>
   <div id='messages'></div>
   <div id='replybar' hidden><div id='replytxt'></div><button id='cancel'>✕</button></div>
@@ -142,7 +145,7 @@ form button{border:0;background:none;font-size:24px;padding:6px}
 <script type='module'>
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, query, orderBy, limitToLast, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { getFirestore, collection, addDoc, setDoc, doc, updateDoc, deleteDoc, query, orderBy, limitToLast, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCy7rk_lw0kn_o8mi63YC6jPoHbP8XDr1Y',
@@ -157,12 +160,14 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 const T = {
-  am: {tag:'የቤተሰብ የግል ቻት', signin:'በ Google ግባ', ph:'መልእክት ጻፍ...', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ', settings:'ሴቲንግ', language:'ቋንቋ', theme:'ገጽታ', light:'ብሩህ', dark:'ጨለማ', name:'ስም', signout:'ውጣ', you:'እኔ: '},
-  en: {tag:'Private family chat', signin:'Sign in with Google', ph:'Type a message...', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', name:'Name', signout:'Sign out', you:'You: '}
+  am: {tag:'የቤተሰብ የግል ቻት', signin:'በ Google ግባ', ph:'መልእክት ጻፍ...', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ', settings:'ሴቲንግ', language:'ቋንቋ', theme:'ገጽታ', light:'ብሩህ', dark:'ጨለማ', name:'ስም', signout:'ውጣ', you:'እኔ: ', online:'በመስመር ላይ', seen:'መጨረሻ የታየው '},
+  en: {tag:'Private family chat', signin:'Sign in with Google', ph:'Type a message...', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', name:'Name', signout:'Sign out', you:'You: ', online:'online', seen:'last seen '}
 };
 let lang = localStorage.getItem('lang') || 'am';
 let dark = localStorage.getItem('dark') === '1';
 let me = null, stop = null, list = [], replyTo = null, editId = null, first = true, cur = 'login';
+let other = null, presStop = null, hb = null;
+const marked = new Set();
 const t = k => T[lang][k];
 const myName = () => localStorage.getItem('nick') || (me && me.displayName) || '';
 
@@ -173,12 +178,18 @@ function el(cls, text) {
   return d;
 }
 
+function fmtSeen(d) {
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 function go(v, push = true) {
   ['login','home','chat','settings'].forEach(x => $(x).classList.toggle('on', x === v));
   cur = v;
   $('menu').hidden = true;
   if (push && (v === 'chat' || v === 'settings')) history.pushState({ v }, '');
-  if (v === 'chat') { first = true; render(); }
+  if (v === 'chat') { first = true; render(); markRead(); }
   if (v === 'settings') updateCard();
 }
 window.onpopstate = () => { if (me) go('home', false); };
@@ -202,17 +213,75 @@ function ui() {
   $('lEn').classList.toggle('on', lang === 'en');
   $('tL').classList.toggle('on', !dark);
   $('tD').classList.toggle('on', dark);
+  renderStatus();
   renderHome();
   render();
 }
 
-function renderHome() {
-  const last = list.length ? list[list.length - 1].m : null;
-  if (!last || !me) { $('pv').textContent = ''; $('pt').textContent = ''; return; }
-  $('pv').textContent = (last.uid === me.uid ? t('you') : '') + last.text;
-  const d = last.createdAt ? last.createdAt.toDate() : new Date();
-  $('pt').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function renderStatus() {
+  const nm = other && other.name ? other.name : 'Family Chat';
+  $('ctitle').textContent = nm;
+  $('hname').textContent = nm;
+  $('cav').textContent = (nm[0] || 'F').toUpperCase();
+  $('hav').textContent = (nm[0] || 'F').toUpperCase();
+  let s = '';
+  if (other && other.seen) {
+    s = (Date.now() - other.seen.getTime() < 45000) ? t('online') : t('seen') + fmtSeen(other.seen);
+  }
+  $('csub').textContent = s;
 }
+setInterval(renderStatus, 15000);
+
+function renderHome() {
+  if (!me) return;
+  const last = list.length ? list[list.length - 1].m : null;
+  if (!last) { $('pv').textContent = ''; $('pt').textContent = ''; }
+  else {
+    $('pv').textContent = (last.uid === me.uid ? t('you') : '') + last.text;
+    const d = last.createdAt ? last.createdAt.toDate() : new Date();
+    $('pt').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  const n = list.filter(x => x.m.uid !== me.uid && !x.m.read).length;
+  $('badge').textContent = n;
+  $('badge').hidden = !n;
+}
+
+function markRead() {
+  if (!me || cur !== 'chat' || document.visibilityState !== 'visible') return;
+  list.forEach(({ id, m }) => {
+    if (m.uid !== me.uid && !m.read && !marked.has(id)) {
+      marked.add(id);
+      updateDoc(doc(db, 'messages', id), { read: true }).catch(() => marked.delete(id));
+    }
+  });
+}
+
+function beat() {
+  if (me) setDoc(doc(db, 'presence', me.uid), { name: myName(), lastSeen: serverTimestamp() }).catch(() => {});
+}
+function startPresence() {
+  beat();
+  hb = setInterval(() => { if (document.visibilityState === 'visible') beat(); }, 20000);
+  presStop = onSnapshot(collection(db, 'presence'), snap => {
+    other = null;
+    snap.forEach(d => {
+      if (d.id !== me.uid) {
+        const v = d.data();
+        other = { name: v.name, seen: v.lastSeen ? v.lastSeen.toDate() : null };
+      }
+    });
+    renderStatus();
+  }, () => {});
+}
+function stopPresence() {
+  clearInterval(hb);
+  if (presStop) { presStop(); presStop = null; }
+  other = null;
+}
+document.addEventListener('visibilitychange', () => {
+  beat();
+  if (document.visibilityState === 'visible') markRead();
+});
 
 function showBar(s) { $('replytxt').textContent = s; $('replybar').hidden = false; }
 function hideBar() { $('replybar').hidden = true; }
@@ -253,7 +322,7 @@ function render() {
   const box = $('messages');
   const atBottom = first || box.scrollHeight - box.scrollTop - box.clientHeight < 150;
   box.textContent = '';
-  list.forEach(({ id, m }) => {
+  list.forEach(({ id, m, pending }) => {
     const mine = m.uid === me.uid;
     const b = document.createElement('div');
     b.className = 'msg ' + (mine ? 'out' : 'in');
@@ -266,7 +335,14 @@ function render() {
     b.append(el('body', m.text));
     const d = m.createdAt ? m.createdAt.toDate() : new Date();
     const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    b.append(el('meta', (m.edited ? t('edited') + ' · ' : '') + time));
+    const meta = el('meta', (m.edited ? t('edited') + ' · ' : '') + time + ' ');
+    if (mine) {
+      const k = document.createElement('span');
+      k.textContent = pending ? '🕓' : (m.read ? '✓✓' : '✓');
+      k.style.color = m.read ? '#34b7f1' : 'inherit';
+      meta.append(k);
+    }
+    b.append(meta);
     b.onclick = () => openSheet(id, m, mine);
     box.append(b);
   });
@@ -292,6 +368,7 @@ $('nick').onchange = () => {
   const v = $('nick').value.trim();
   if (v) localStorage.setItem('nick', v); else localStorage.removeItem('nick');
   updateCard();
+  beat();
 };
 $('more').onclick = () => { $('menu').hidden = !$('menu').hidden; };
 $('goSet').onclick = () => go('settings');
@@ -308,15 +385,18 @@ const splashDone = new Promise(r => setTimeout(r, 1500));
 onAuthStateChanged(auth, async u => {
   me = u;
   if (stop) { stop(); stop = null; }
+  stopPresence();
   list = []; first = true;
   $('messages').textContent = '';
   if (u) {
     const q = query(collection(db, 'messages'), orderBy('createdAt'), limitToLast(200));
     stop = onSnapshot(q, snap => {
-      list = snap.docs.map(d => ({ id: d.id, m: d.data() }));
+      list = snap.docs.map(d => ({ id: d.id, m: d.data(), pending: d.metadata.hasPendingWrites }));
       renderHome();
       render();
+      markRead();
     }, e => alert(e.code));
+    startPresence();
     updateCard();
     go('home', false);
   } else {
