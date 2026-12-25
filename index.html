@@ -5,70 +5,93 @@
 <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'>
 <title>Family Chat</title>
 <link rel='manifest' href='manifest.json'>
-<meta name='theme-color' content='#075e54'>
+<meta name='theme-color' content='#fbd3c3'>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 <style>
-:root{--hd:#075e54;--bg:#e5ddd5;--in:#fff;--out:#d9fdd3;--tx:#111;--sub:#667781;--bar:#f0f2f5;--ac:#00a884;--line:#e9edef}
-body.dark{--hd:#1f2c34;--bg:#0b141a;--in:#202c33;--out:#005c4b;--tx:#e9edef;--sub:#8696a0;--bar:#111b21;--line:#2a3942}
+:root{--grad:linear-gradient(135deg,#ffb066,#ff6f7d);--bgp:linear-gradient(160deg,#fde8dc,#fbd3c3 55%,#f4c2d8);--card:rgba(255,255,255,.62);--tx:#3b2a2a;--sub:#8a6f6f;--recv:#fff;--ac:#ff7a5c;--line:rgba(0,0,0,.08);--inp:#fff}
+body.dark{--bgp:linear-gradient(160deg,#1a1428,#2a1a38 55%,#3b1f3f);--card:rgba(255,255,255,.09);--tx:#f6ecee;--sub:#b9a5b0;--recv:rgba(255,255,255,.14);--line:rgba(255,255,255,.12);--inp:rgba(255,255,255,.13)}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
 input{-webkit-user-select:text;user-select:text}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{font-family:system-ui,sans-serif;background:var(--bar);color:var(--tx);display:flex;flex-direction:column;height:100dvh}
+body{font-family:system-ui,sans-serif;background:var(--bgp);background-attachment:fixed;color:var(--tx);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+body::before{content:'';position:fixed;width:300px;height:300px;border-radius:50%;background:linear-gradient(135deg,#c86dd7,#ff6f9d);right:-110px;bottom:-90px;opacity:.55;z-index:-1}
+body::after{content:'';position:fixed;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.7);left:-50px;top:70px;z-index:-1}
+body.dark::after{background:rgba(255,255,255,.08)}
+.glass,.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.55);border-radius:18px;box-shadow:0 6px 18px rgba(120,60,60,.08)}
 .view{display:none;flex-direction:column;flex:1;min-height:0}
 .view.on{display:flex}
-header{background:var(--hd);color:#fff;padding:10px 8px;display:flex;align-items:center;gap:8px;position:relative}
-header .t{flex:1;font-weight:bold;font-size:19px}
-header button{background:none;border:0;color:#fff;font-size:22px;padding:8px 10px}
-.av{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
-#splash{position:fixed;inset:0;background:#075e54;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .4s}
+.av{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px;flex-shrink:0;background-size:cover;background-position:center}
+.av.xl{width:110px;height:110px;font-size:44px;border:4px solid rgba(255,255,255,.8)}
+#splash{position:fixed;inset:0;background:var(--bgp);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .4s}
 #splash .logo{font-size:84px}
 #splash .nm{font-size:26px;font-weight:bold;margin-top:8px}
-#login{align-items:center;justify-content:center;text-align:center;padding:24px}
-#login .logo{font-size:72px}
-#login h1{margin:8px 0}
-#login p{color:var(--sub);margin:0 0 24px}
-#in{background:#fff;color:#222;border:1px solid #ccc;border-radius:28px;padding:14px 26px;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-#menu{position:absolute;right:8px;top:52px;background:var(--in);color:var(--tx);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:5}
-#menu button{display:block;background:none;border:0;color:var(--tx);font-size:16px;padding:14px 24px}
-.list{flex:1;overflow-y:auto;background:var(--in)}
-.row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+#login{padding:28px 24px;justify-content:space-between}
+#login h1{font-size:44px;line-height:1.05;margin:40px 0 8px;letter-spacing:1px}
+#login p{color:var(--sub);margin:0}
+.hero{position:relative;flex:1}
+.bub{position:absolute;width:104px;height:92px;border-radius:26px 26px 26px 8px;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 10px 24px rgba(200,80,90,.3)}
+.b1{left:70px;top:120px;background:linear-gradient(135deg,#ffb066,#ff7a5c)}
+.b2{left:20px;top:200px;background:linear-gradient(135deg,#c86dd7,#ff6f9d)}
+.cta{background:var(--grad);color:#fff;border:0;border-radius:40px;padding:18px;font-size:19px;font-weight:bold;letter-spacing:1px;box-shadow:0 10px 24px rgba(255,111,125,.4);width:100%;margin-bottom:20px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
+.top .tn{flex:1;min-width:0}
+.top .big{font-size:22px;font-weight:bold}
+.tsub{color:var(--sub);font-size:13px}
+.list{flex:1;overflow-y:auto;padding:6px 14px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px}
 .row .mid{flex:1;min-width:0}
 .row .nm{font-weight:bold}
 .row .pv{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .tm{color:var(--sub);font-size:12px}
-.badge{background:var(--ac);color:#fff;border-radius:12px;min-width:22px;padding:2px 7px;font-size:12px;text-align:center;margin-top:4px;display:inline-block}
-#messages{flex:1;overflow-y:auto;padding:10px;background:var(--bg)}
-.msg{max-width:80%;width:fit-content;margin:3px 0;padding:6px 10px;border-radius:12px;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.15)}
-.in{background:var(--in)}
-.out{background:var(--out);margin-left:auto}
+.row.hot{background:var(--grad);color:#fff;border-color:transparent}
+.row.hot .pv,.row.hot .tm{color:rgba(255,255,255,.9)}
+.badge{background:#fff;color:#ff6f7d;border-radius:12px;min-width:22px;padding:2px 7px;font-size:12px;font-weight:bold;text-align:center;margin-top:4px;display:inline-block}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 12px 0}
+.sqbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--inp);color:var(--tx);font-size:24px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.ct{flex:1;min-width:0}
+#ctitle{font-weight:bold;font-size:17px}
+#csub{font-size:12px;color:var(--sub)}
+#csub.on{color:#2e9e5b}
+#messages{flex:1;overflow-y:auto;padding:10px 14px}
+.msg{max-width:78%;width:fit-content;margin:6px 0;padding:9px 13px;border-radius:18px;overflow-wrap:anywhere;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.in{background:var(--recv);color:var(--tx);border-bottom-left-radius:5px}
+.out{background:var(--grad);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
 .name{font-size:12px;font-weight:bold;color:var(--ac)}
-.quote{border-left:4px solid var(--ac);background:rgba(0,0,0,.07);border-radius:6px;padding:3px 8px;margin:3px 0;font-size:13px}
-.qn{font-weight:bold;color:var(--ac)}
-.meta{font-size:11px;color:var(--sub);text-align:right;margin-top:2px}
-#replybar{display:flex;align-items:center;background:var(--bar);padding:6px 12px;border-left:4px solid var(--ac);font-size:13px}
+.quote{border-left:4px solid var(--ac);background:rgba(0,0,0,.07);border-radius:8px;padding:3px 8px;margin:3px 0;font-size:13px}
+.out .quote{background:rgba(255,255,255,.22);border-color:#fff}
+.qn{font-weight:bold}
+.meta{font-size:11px;color:var(--sub);text-align:right;margin-top:3px}
+.out .meta{color:rgba(255,255,255,.85)}
+#replybar{display:flex;align-items:center;margin:0 12px;padding:6px 12px;border-left:4px solid var(--ac);font-size:13px;background:var(--card);border-radius:10px}
 #replytxt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #replybar button{background:none;border:0;color:var(--tx);font-size:18px}
-#emojis{display:flex;flex-wrap:wrap;background:var(--bar);padding:6px}
+#emojis{display:flex;flex-wrap:wrap;margin:6px 12px 0;padding:6px;border-radius:14px}
 #emojis button{background:none;border:0;font-size:26px;padding:4px 8px}
-form{display:flex;gap:6px;padding:8px;background:var(--bar);align-items:center}
-form input{flex:1;padding:12px 16px;font-size:16px;border-radius:24px;border:0;background:var(--in);color:var(--tx)}
-form button{border:0;background:none;font-size:24px;padding:6px}
-#send{background:var(--ac);color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px}
-#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--in);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.3);display:flex;flex-direction:column;padding:8px;z-index:10}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0}
+#quick button{white-space:nowrap;border:0;border-radius:18px;padding:9px 14px;background:var(--card);color:var(--tx);font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+form{display:flex;gap:8px;padding:8px 12px 12px;align-items:center}
+form input{flex:1;padding:14px 18px;font-size:16px;border-radius:26px;border:0;background:var(--inp);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#emo{border:0;background:none;font-size:24px;padding:4px}
+#send{border:0;background:var(--grad);color:#fff;border-radius:50%;width:48px;height:48px;font-size:20px;box-shadow:0 6px 14px rgba(255,111,125,.4)}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bgp);border-radius:22px 22px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;padding:10px;z-index:10}
 #sheet button{background:none;border:0;color:var(--tx);font-size:17px;padding:14px;text-align:left}
-.sbody{flex:1;overflow-y:auto;background:var(--in)}
-.card{padding:20px;text-align:center;border-bottom:1px solid var(--line)}
-.card .av{width:84px;height:84px;font-size:36px;margin:0 auto 10px}
-.card .sub{color:var(--sub);font-size:14px}
-.set{padding:14px 16px;border-bottom:1px solid var(--line)}
-.set label{display:block;color:var(--ac);font-size:13px;margin-bottom:8px}
+.sbody{flex:1;overflow-y:auto;padding:6px 14px}
+.pcard{text-align:center;padding:22px;margin-bottom:12px}
+.pcard .av{margin:0 auto 12px}
+.pill{background:var(--grad);color:#fff;border:0;border-radius:22px;padding:10px 20px;font-size:15px;margin-top:10px}
+.set{padding:14px 16px;margin-bottom:12px}
+.set label{display:block;color:var(--ac);font-size:13px;margin-bottom:8px;font-weight:bold}
 .set input{width:100%;padding:10px;font-size:16px;border:0;border-bottom:2px solid var(--ac);background:none;color:var(--tx)}
 .seg{display:flex;gap:8px}
-.seg button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--tx);font-size:16px}
-.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--tx);font-size:16px}
+.seg button.on{background:var(--grad);color:#fff;border-color:transparent}
 .danger{width:100%;background:none;border:0;color:#e53935;font-size:17px;padding:16px}
+#nav{display:flex;justify-content:space-around;margin:0 14px 12px;padding:8px}
+#nav button{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;padding:6px 18px;border-radius:14px}
+#nav button span:first-child{font-size:22px}
+#nav button.on{background:var(--grad);color:#fff}
 </style>
 </head>
 <body>
@@ -76,20 +99,21 @@ form button{border:0;background:none;font-size:24px;padding:6px}
 <div id='splash'><div class='logo'>💬</div><div class='nm'>Family Chat</div></div>
 
 <div id='login' class='view'>
-  <div class='logo'>💬</div>
-  <h1>Family Chat</h1>
-  <p data-i='tag'></p>
-  <button id='in' data-i='signin'></button>
+  <div class='hero'>
+    <h1>FAMILY<br>CHAT</h1>
+    <p data-i='tag'></p>
+    <div class='bub b1'>😄</div><div class='bub b2'>😊</div>
+  </div>
+  <button id='in' class='cta' data-i='start'></button>
 </div>
 
 <div id='home' class='view'>
-  <header>
-    <div class='t'>Family Chat</div>
-    <button id='more'>⋮</button>
-    <div id='menu' hidden><button id='goSet' data-i='settings'></button></div>
-  </header>
+  <div class='top'>
+    <div class='av' id='topAv'></div>
+    <div class='tn'><div id='topName' style='font-weight:bold;font-size:18px'></div><div class='tsub' id='topMail'></div></div>
+  </div>
   <div class='list'>
-    <div class='row' id='openChat'>
+    <div class='card row' id='openChat'>
       <div class='av' id='hav'>F</div>
       <div class='mid'><div class='nm' id='hname'>Family Chat</div><div class='pv' id='pv'></div></div>
       <div style='text-align:right'><div class='tm' id='pt'></div><div class='badge' id='badge' hidden></div></div>
@@ -97,15 +121,48 @@ form button{border:0;background:none;font-size:24px;padding:6px}
   </div>
 </div>
 
+<div id='profile' class='view'>
+  <div class='top'><div class='tn'><div class='big' data-i='profile'></div></div></div>
+  <div class='sbody'>
+    <div class='card pcard'>
+      <div class='av xl' id='pAv'></div>
+      <input type='file' id='file' accept='image/*' hidden>
+      <div id='pName' style='font-weight:bold;font-size:20px'></div>
+      <div class='tsub' id='pMail'></div>
+      <button class='pill' id='chg' data-i='changePhoto'></button>
+    </div>
+    <div class='card set'>
+      <label data-i='name'></label>
+      <input id='nick' maxlength='30'>
+    </div>
+  </div>
+</div>
+
+<div id='settings' class='view'>
+  <div class='top'><div class='tn'><div class='big' data-i='settings'></div></div></div>
+  <div class='sbody'>
+    <div class='card set'>
+      <label data-i='language'></label>
+      <div class='seg'><button id='lAm'>አማርኛ</button><button id='lEn'>English</button></div>
+    </div>
+    <div class='card set'>
+      <label data-i='theme'></label>
+      <div class='seg'><button id='tL' data-i='light'></button><button id='tD' data-i='dark'></button></div>
+    </div>
+    <div class='card'><button class='danger' id='out' data-i='signout'></button></div>
+  </div>
+</div>
+
 <div id='chat' class='view'>
-  <header>
-    <button id='back1'>←</button>
+  <div class='chead glass'>
+    <button id='back1' class='sqbtn'>‹</button>
     <div class='av' id='cav'>F</div>
-    <div class='t'><div id='ctitle'>Family Chat</div><div id='csub' style='font-size:12px;font-weight:normal;opacity:.85'></div></div>
-  </header>
+    <div class='ct'><div id='ctitle'>Family Chat</div><div id='csub'></div></div>
+  </div>
   <div id='messages'></div>
   <div id='replybar' hidden><div id='replytxt'></div><button id='cancel'>✕</button></div>
-  <div id='emojis' hidden></div>
+  <div id='emojis' class='glass' hidden></div>
+  <div id='quick'></div>
   <form id='form'>
     <button type='button' id='emo'>😊</button>
     <input id='text' autocomplete='off' maxlength='2000'>
@@ -113,31 +170,10 @@ form button{border:0;background:none;font-size:24px;padding:6px}
   </form>
 </div>
 
-<div id='settings' class='view'>
-  <header>
-    <button id='back2'>←</button>
-    <div class='t' data-i='settings'></div>
-  </header>
-  <div class='sbody'>
-    <div class='card'>
-      <div class='av' id='cardAv'></div>
-      <div id='cardName' style='font-weight:bold;font-size:19px'></div>
-      <div class='sub' id='cardMail'></div>
-    </div>
-    <div class='set'>
-      <label data-i='name'></label>
-      <input id='nick' maxlength='30'>
-    </div>
-    <div class='set'>
-      <label data-i='language'></label>
-      <div class='seg'><button id='lAm'>አማርኛ</button><button id='lEn'>English</button></div>
-    </div>
-    <div class='set'>
-      <label data-i='theme'></label>
-      <div class='seg'><button id='tL' data-i='light'></button><button id='tD' data-i='dark'></button></div>
-    </div>
-    <button class='danger' id='out' data-i='signout'></button>
-  </div>
+<div id='nav' class='glass' hidden>
+  <button data-go='home'><span>💬</span><span data-i='chats'></span></button>
+  <button data-go='profile'><span>👤</span><span data-i='profile'></span></button>
+  <button data-go='settings'><span>⚙️</span><span data-i='settings'></span></button>
 </div>
 
 <div id='sheet' hidden></div>
@@ -160,13 +196,17 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 const T = {
-  am: {tag:'የቤተሰብ የግል ቻት', signin:'በ Google ግባ', ph:'መልእክት ጻፍ...', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ', settings:'ሴቲንግ', language:'ቋንቋ', theme:'ገጽታ', light:'ብሩህ', dark:'ጨለማ', name:'ስም', signout:'ውጣ', you:'እኔ: ', online:'በመስመር ላይ', seen:'መጨረሻ የታየው '},
-  en: {tag:'Private family chat', signin:'Sign in with Google', ph:'Type a message...', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', name:'Name', signout:'Sign out', you:'You: ', online:'online', seen:'last seen '}
+  am: {tag:'የቤተሰብ የግል ቻት', start:'ጀምር', ph:'መልእክት', reply:'መልስ', copy:'ቅዳ', edit:'አስተካክል', del:'ሰርዝ', edited:'ተስተካክሏል', sure:'ይሰረዝ?', editing:'በማስተካከል ላይ', settings:'ሴቲንግ', language:'ቋንቋ', theme:'ገጽታ', light:'ብሩህ', dark:'ጨለማ', name:'ስም', signout:'ውጣ', you:'እኔ: ', online:'● በመስመር ላይ', seen:'መጨረሻ የታየው ', profile:'መገለጫ', chats:'ቻቶች', changePhoto:'ፎቶ ቀይር'},
+  en: {tag:'Private family chat', start:'GET STARTED', ph:'Message', reply:'Reply', copy:'Copy', edit:'Edit', del:'Delete', edited:'edited', sure:'Delete this message?', editing:'Editing', settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', name:'Name', signout:'Sign out', you:'You: ', online:'● Online', seen:'last seen ', profile:'Profile', chats:'Chats', changePhoto:'Change photo'}
+};
+const Q = {
+  am: ['👍', 'አመሰግናለሁ!', 'እሺ', 'እየመጣሁ ነው', 'በኋላ'],
+  en: ['👍', 'Thanks!', 'OK', 'On my way', 'Later']
 };
 let lang = localStorage.getItem('lang') || 'am';
 let dark = localStorage.getItem('dark') === '1';
 let me = null, stop = null, list = [], replyTo = null, editId = null, first = true, cur = 'login';
-let other = null, presStop = null, hb = null;
+let pres = {}, other = null, presStop = null, hb = null;
 const marked = new Set();
 const t = k => T[lang][k];
 const myName = () => localStorage.getItem('nick') || (me && me.displayName) || '';
@@ -178,6 +218,13 @@ function el(cls, text) {
   return d;
 }
 
+function paintAv(node, photo, name) {
+  node.textContent = '';
+  node.style.backgroundImage = '';
+  if (photo) node.style.backgroundImage = 'url(' + photo + ')';
+  else node.textContent = ((name || '?')[0] || '?').toUpperCase();
+}
+
 function fmtSeen(d) {
   const now = new Date();
   if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -185,23 +232,41 @@ function fmtSeen(d) {
 }
 
 function go(v, push = true) {
-  ['login','home','chat','settings'].forEach(x => $(x).classList.toggle('on', x === v));
+  ['login','home','profile','settings','chat'].forEach(x => $(x).classList.toggle('on', x === v));
   cur = v;
-  $('menu').hidden = true;
-  if (push && (v === 'chat' || v === 'settings')) history.pushState({ v }, '');
+  $('nav').hidden = !['home','profile','settings'].includes(v);
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  if (push && v === 'chat') history.pushState({ v }, '');
   if (v === 'chat') { first = true; render(); markRead(); }
-  if (v === 'settings') updateCard();
+  renderTop();
 }
-window.onpopstate = () => { if (me) go('home', false); };
+window.onpopstate = () => { if (me && cur === 'chat') go('home', false); };
+document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => go(b.dataset.go, false); });
 
-function updateCard() {
+function renderTop() {
   if (!me) return;
   const n = myName();
-  $('cardAv').textContent = (n[0] || '?').toUpperCase();
-  $('cardName').textContent = n;
-  $('cardMail').textContent = me.email;
-  $('nick').value = localStorage.getItem('nick') || '';
+  const ph = (pres[me.uid] || {}).photo || null;
+  paintAv($('topAv'), ph, n);
+  paintAv($('pAv'), ph, n);
+  $('topName').textContent = n;
+  $('topMail').textContent = me.email;
+  $('pName').textContent = n;
+  $('pMail').textContent = me.email;
   $('nick').placeholder = me.displayName || '';
+  if (document.activeElement !== $('nick')) $('nick').value = localStorage.getItem('nick') || '';
+}
+
+function renderQuick() {
+  const q = $('quick');
+  q.textContent = '';
+  Q[lang].forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s;
+    b.onclick = () => { editId = null; replyTo = null; hideBar(); sendText(s); };
+    q.append(b);
+  });
 }
 
 function ui() {
@@ -213,6 +278,7 @@ function ui() {
   $('lEn').classList.toggle('on', lang === 'en');
   $('tL').classList.toggle('on', !dark);
   $('tD').classList.toggle('on', dark);
+  renderQuick();
   renderStatus();
   renderHome();
   render();
@@ -222,13 +288,15 @@ function renderStatus() {
   const nm = other && other.name ? other.name : 'Family Chat';
   $('ctitle').textContent = nm;
   $('hname').textContent = nm;
-  $('cav').textContent = (nm[0] || 'F').toUpperCase();
-  $('hav').textContent = (nm[0] || 'F').toUpperCase();
-  let s = '';
+  paintAv($('cav'), other && other.photo, nm);
+  paintAv($('hav'), other && other.photo, nm);
+  let s = '', on = false;
   if (other && other.seen) {
-    s = (Date.now() - other.seen.getTime() < 45000) ? t('online') : t('seen') + fmtSeen(other.seen);
+    on = Date.now() - other.seen.getTime() < 45000;
+    s = on ? t('online') : t('seen') + fmtSeen(other.seen);
   }
   $('csub').textContent = s;
+  $('csub').classList.toggle('on', on);
 }
 setInterval(renderStatus, 15000);
 
@@ -244,6 +312,7 @@ function renderHome() {
   const n = list.filter(x => x.m.uid !== me.uid && !x.m.read).length;
   $('badge').textContent = n;
   $('badge').hidden = !n;
+  $('openChat').classList.toggle('hot', n > 0);
 }
 
 function markRead() {
@@ -257,31 +326,52 @@ function markRead() {
 }
 
 function beat() {
-  if (me) setDoc(doc(db, 'presence', me.uid), { name: myName(), lastSeen: serverTimestamp() }).catch(() => {});
+  if (me) setDoc(doc(db, 'presence', me.uid), { name: myName(), lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
 }
 function startPresence() {
   beat();
   hb = setInterval(() => { if (document.visibilityState === 'visible') beat(); }, 20000);
   presStop = onSnapshot(collection(db, 'presence'), snap => {
-    other = null;
+    pres = {}; other = null;
     snap.forEach(d => {
-      if (d.id !== me.uid) {
-        const v = d.data();
-        other = { name: v.name, seen: v.lastSeen ? v.lastSeen.toDate() : null };
-      }
+      const v = d.data();
+      const o = { name: v.name, seen: v.lastSeen ? v.lastSeen.toDate() : null, photo: v.photo || null };
+      pres[d.id] = o;
+      if (d.id !== me.uid) other = o;
     });
     renderStatus();
+    renderTop();
   }, () => {});
 }
 function stopPresence() {
   clearInterval(hb);
   if (presStop) { presStop(); presStop = null; }
-  other = null;
+  pres = {}; other = null;
 }
 document.addEventListener('visibilitychange', () => {
   beat();
   if (document.visibilityState === 'visible') markRead();
 });
+
+$('chg').onclick = () => $('file').click();
+$('pAv').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f || !me) return;
+  const img = new Image();
+  const url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = 160, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const m = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+    const data = c.toDataURL('image/jpeg', 0.7);
+    URL.revokeObjectURL(url);
+    setDoc(doc(db, 'presence', me.uid), { photo: data }, { merge: true }).catch(er => alert(er.code));
+  };
+  img.src = url;
+  e.target.value = '';
+};
 
 function showBar(s) { $('replytxt').textContent = s; $('replybar').hidden = false; }
 function hideBar() { $('replybar').hidden = true; }
@@ -326,7 +416,6 @@ function render() {
     const mine = m.uid === me.uid;
     const b = document.createElement('div');
     b.className = 'msg ' + (mine ? 'out' : 'in');
-    if (!mine) b.append(el('name', m.name));
     if (m.replyTo) {
       const q = el('quote', '');
       q.append(el('qn', m.replyTo.name), el('qt', m.replyTo.text));
@@ -339,7 +428,8 @@ function render() {
     if (mine) {
       const k = document.createElement('span');
       k.textContent = pending ? '🕓' : (m.read ? '✓✓' : '✓');
-      k.style.color = m.read ? '#34b7f1' : 'inherit';
+      k.style.color = m.read ? '#aef0ff' : 'inherit';
+      k.style.fontWeight = 'bold';
       meta.append(k);
     }
     b.append(meta);
@@ -367,17 +457,33 @@ $('tD').onclick = () => { dark = true; localStorage.setItem('dark', '1'); ui(); 
 $('nick').onchange = () => {
   const v = $('nick').value.trim();
   if (v) localStorage.setItem('nick', v); else localStorage.removeItem('nick');
-  updateCard();
+  renderTop();
   beat();
 };
-$('more').onclick = () => { $('menu').hidden = !$('menu').hidden; };
-$('goSet').onclick = () => go('settings');
 $('openChat').onclick = () => go('chat');
 $('back1').onclick = () => history.back();
-$('back2').onclick = () => history.back();
 $('cancel').onclick = () => { replyTo = null; editId = null; $('text').value = ''; hideBar(); };
 $('in').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.code));
 $('out').onclick = () => signOut(auth);
+
+function sendText(text) {
+  text = text.trim();
+  if (!text || !me) return;
+  if (editId) {
+    updateDoc(doc(db, 'messages', editId), { text, edited: true }).catch(er => alert(er.code));
+  } else {
+    addDoc(collection(db, 'messages'), { text, uid: me.uid, name: myName(), createdAt: serverTimestamp(), replyTo })
+      .catch(er => alert(er.code));
+  }
+  editId = null; replyTo = null; hideBar();
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const v = $('text').value;
+  $('text').value = '';
+  $('emojis').hidden = true;
+  sendText(v);
+};
 
 ui();
 
@@ -397,7 +503,6 @@ onAuthStateChanged(auth, async u => {
       markRead();
     }, e => alert(e.code));
     startPresence();
-    updateCard();
     go('home', false);
   } else {
     go('login', false);
@@ -407,21 +512,6 @@ onAuthStateChanged(auth, async u => {
   s.style.opacity = 0;
   setTimeout(() => { s.hidden = true; }, 400);
 });
-
-$('form').onsubmit = e => {
-  e.preventDefault();
-  const text = $('text').value.trim();
-  if (!text) return;
-  $('text').value = '';
-  $('emojis').hidden = true;
-  if (editId) {
-    updateDoc(doc(db, 'messages', editId), { text, edited: true }).catch(er => alert(er.code));
-  } else {
-    addDoc(collection(db, 'messages'), { text, uid: me.uid, name: myName(), createdAt: serverTimestamp(), replyTo })
-      .catch(er => alert(er.code));
-  }
-  editId = null; replyTo = null; hideBar();
-};
 </script>
 </body>
 </html>
